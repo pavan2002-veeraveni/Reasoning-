@@ -77,7 +77,7 @@ Remote servers do **not** rebuild source code. They pull pre-built, immutable GH
 
 Create two environments in **GitHub → Settings → Environments**:
 1. **`staging`** — auto-deploys on pushes to `main` (and `v*` tags).
-2. **`production`** — enable **Required reviewers** for manual approval gating; deploys on `v*` tags or `workflow_dispatch`.
+2. **`production`** — runs right after `staging` on pushes to `main`, `v*` tags, or `workflow_dispatch`. Enable **Required reviewers** in GitHub Environment settings if you want manual approval gating before production runs.
 
 | Environment | Required Secrets (SSH target) | Optional Secrets | Optional Variables |
 | :--- | :--- | :--- | :--- |
@@ -104,7 +104,7 @@ flowchart LR
 | Event | `secret-hygiene` / `backend-ci` / `frontend-ci` / `docker-build-and-smoke` | `publish` | `deploy-staging` | `deploy-production` |
 | :--- | :---: | :---: | :---: | :---: |
 | **PR to `main`** | ✓ | — | — | — |
-| **Push to `main`** | ✓ | ✓ | ✓ | — |
+| **Push to `main`** | ✓ | ✓ | ✓ | ✓ |
 | **Push tag `v*`** | ✓ | ✓ | ✓ | ✓ (gated by `production` env) |
 | **`workflow_dispatch`** (`target_env=staging`) | ✓ | ✓ *(if no `image_tag`)* | ✓ | — |
 | **`workflow_dispatch`** (`target_env=production`) | ✓ | ✓ *(if no `image_tag`)* | — | ✓ |
