@@ -8,4 +8,8 @@ venv/
 *.sqlite3
 node_modules/
 frontend/dist/
+.vercel/
 .DS_Store
+
+.vercel
+.env*

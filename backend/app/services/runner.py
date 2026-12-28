@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+import os
 import time
 from typing import Any, Callable, Optional
 import uuid
@@ -211,7 +212,9 @@ def submit_run(
         created_by_user_id=created_by_user_id,
     )
 
-    if req.run_sync:
+    # On serverless platforms (e.g. Vercel), run inline so the request does not
+    # return before the background worker completes.
+    if req.run_sync or os.getenv("VERCEL"):
         execute_run_job(
             run_id,
             req,

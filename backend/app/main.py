@@ -8,7 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
 from app.auth.deps import seed_default_users
-from app.db.database import SessionLocal
+from app.db.database import Base, SessionLocal, engine
+from app.db import models as _models  # noqa: F401
 
 logger = logging.getLogger(__name__)
 _CORS_ORIGINS = [
@@ -22,9 +23,12 @@ _CORS_ORIGINS = [
 async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
+        # Ensure tables exist on fresh serverless Postgres databases; Alembic
+        # remains the primary migration tool for local/Docker/CI environments.
+        Base.metadata.create_all(bind=engine)
         seed_default_users(db)
     except Exception as exc:
-        logger.warning("Skipping demo user seeding during startup: %s", exc)
+        logger.warning("Skipping DB init/seeding during startup: %s", exc)
     finally:
         db.close()
     yield

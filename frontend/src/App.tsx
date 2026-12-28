@@ -166,6 +166,9 @@ export function App() {
       });
       setSelectedRun(created);
       setTraces([]);
+      if (created.status !== "queued" && created.status !== "running") {
+        await loadSelected(created.id);
+      }
       await loadRuns();
     } catch (err: any) {
       setError(err.message || "Run submission failed");

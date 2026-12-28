@@ -9,7 +9,7 @@ _EPHEMERAL_DEV_SECRET = secrets.token_urlsafe(32)
 @dataclass(frozen=True)
 class Settings:
     app_env: str = os.getenv("APP_ENV", "development")
-    database_url: str = os.getenv("DATABASE_URL", "sqlite:///./reasoning_assessment.db")
+    database_url: str = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "sqlite:///./reasoning_assessment.db"
     model_provider: str = os.getenv("MODEL_PROVIDER", "fake")
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
