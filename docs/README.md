@@ -4,6 +4,7 @@ Complete technical documentation for the **Topic 3 — Reasoning in Code Assessm
 
 | Document | Contents |
 | :--- | :--- |
+| **[Complete Application Report](COMPLETE_APPLICATION_REPORT.md)** | Full end-to-end report covering planning, architecture, implementation, RBAC, execution guide, test/benchmark results, CI/CD, live Vercel deployment, issues fixed, and revision history. |
 | **[System Design](system-design.md)** | High-level architecture, component responsibilities, async sequence & state diagrams, deployment topology, design trade-offs, and known limitations. |
 | **[Implementation Guide](implementation.md)** | Codebase layout, backend core modules, the 5 reasoning algorithms, `GuardedProviderClient`, allowlisted tools, frontend structure, CLI usage, and offline test suite. |
 | **[API Design Reference](api-design.md)** | Complete `/api/v1/*` REST contract, request/response schemas, validation caps, polling rules, task result payloads, and error code mapping. |
