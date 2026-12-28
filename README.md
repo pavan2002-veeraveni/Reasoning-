@@ -52,6 +52,15 @@ npm run dev
 # Opens at http://localhost:5173
 ```
 
+### Role-Based Login (RBAC)
+Seeded local/demo accounts (disable in production with `SEED_DEMO_USERS=false` and set a strong `AUTH_SECRET_KEY`):
+- **Admin:** `admin@example.com` / `Admin@1234` (all tasks, benchmark, provider config, user management)
+- **Assessor:** `assessor@example.com` / `Assessor@1234` (reasoning tasks & own runs)
+- **Viewer:** `viewer@example.com` / `Viewer@1234` (read-only runs & traces)
+
+### Documentation
+See [docs/README.md](docs/README.md) for System Design, Implementation, API Design, Database Schema, Security & Guardrails, and Deployment & CI/CD guides.
+
 ### Optional: Docker Compose (PostgreSQL + Backend + Frontend)
 ```bash
 docker compose up --build

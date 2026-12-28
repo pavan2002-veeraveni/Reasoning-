@@ -34,6 +34,8 @@ export function App() {
   const [temperature, setTemperature] = useState(0.8);
   const [maxSteps, setMaxSteps] = useState(6);
   const [benchmarkLimit, setBenchmarkLimit] = useState(20);
+  const [proposedAnswer, setProposedAnswer] = useState("");
+  const [proposedStepsText, setProposedStepsText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -147,6 +149,10 @@ export function App() {
     setError(null);
     setSubmitting(true);
     try {
+      const parsedSteps = proposedStepsText
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
       const created = await api.createRun({
         task_type: taskType,
         question: taskType === "benchmark" ? undefined : question,
@@ -154,6 +160,8 @@ export function App() {
         temperature,
         max_steps: maxSteps,
         benchmark_limit: benchmarkLimit,
+        proposed_answer: taskType === "verifier" && proposedAnswer.trim() ? proposedAnswer.trim() : undefined,
+        proposed_steps: taskType === "verifier" && parsedSteps.length > 0 ? parsedSteps : undefined,
         run_sync: false,
       });
       setSelectedRun(created);
@@ -367,6 +375,32 @@ export function App() {
                   )}
                 </div>
 
+                {taskType === "verifier" && (
+                  <details className="details-block">
+                    <summary>Optional: Supply custom candidate to verify (e.g. test FAIL verdict)</summary>
+                    <div className="form-stack details-inner">
+                      <label>
+                        Proposed Answer
+                        <input
+                          type="text"
+                          value={proposedAnswer}
+                          onChange={(e) => setProposedAnswer(e.target.value)}
+                          placeholder="Leave blank to auto-generate, or enter e.g. 999999"
+                        />
+                      </label>
+                      <label>
+                        Proposed Steps (one per line)
+                        <textarea
+                          rows={3}
+                          value={proposedStepsText}
+                          onChange={(e) => setProposedStepsText(e.target.value)}
+                          placeholder="Leave blank to auto-generate candidate steps..."
+                        />
+                      </label>
+                    </div>
+                  </details>
+                )}
+
                 <button type="submit" className="btn-primary" disabled={submitting}>
                   {submitting ? "Submitting..." : "Run Task"}
                 </button>
@@ -386,6 +420,8 @@ export function App() {
                 </select>
                 <select aria-label="Filter by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
                   <option value="">All Statuses</option>
+                  <option value="queued">queued</option>
+                  <option value="running">running</option>
                   <option value="succeeded">succeeded</option>
                   <option value="failed">failed</option>
                   <option value="timed_out">timed_out</option>

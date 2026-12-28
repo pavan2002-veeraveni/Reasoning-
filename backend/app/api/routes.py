@@ -254,6 +254,14 @@ def update_provider_config(
     db: Session = Depends(get_db),
 ):
     settings = get_settings()
+    if body.provider_name == "openai" and not settings.openai_api_key_configured:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error_code": "openai_key_missing",
+                "message": "Cannot enable 'openai' provider because OPENAI_API_KEY is not configured on the server.",
+            },
+        )
     repo = RunRepository(db)
     cfg = repo.update_provider_config(
         provider_name=body.provider_name,

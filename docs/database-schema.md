@@ -1,6 +1,6 @@
 # Database Schema & Migrations
 
-Persistence uses **SQLAlchemy 2** (`backend/app/db/models.py`) with **Alembic** migrations (`backend/alembic/versions/0001_initial_schema.py`). Both **PostgreSQL 16** (Docker Compose & CI migration check) and **SQLite** (local dev & pytest) are supported.
+Persistence uses **SQLAlchemy 2** (`backend/app/db/models.py`) with **Alembic** migrations (`0001_initial_schema.py` → `0002_add_users_and_rbac.py`). Both **PostgreSQL 16** (Docker Compose & CI migration check) and **SQLite** (local dev & pytest) are supported.
 
 ---
 
@@ -8,12 +8,25 @@ Persistence uses **SQLAlchemy 2** (`backend/app/db/models.py`) with **Alembic** 
 
 ```mermaid
 erDiagram
+    USERS ||--o{ RUNS : "creates (SET NULL)"
     RUNS ||--o{ TRACE_EVENTS : "has many (CASCADE DELETE)"
+
+    USERS {
+        varchar(36) id PK
+        varchar(255) email "unique, indexed"
+        varchar(120) full_name
+        varchar(32) role "indexed, default viewer"
+        varchar(255) password_hash "PBKDF2-HMAC-SHA256"
+        boolean is_active "default true"
+        timestamptz created_at
+        timestamptz updated_at
+    }
 
     RUNS {
         varchar(36) id PK
         varchar(32) task_type "indexed"
         varchar(32) status "indexed, default queued"
+        varchar(36) created_by_user_id FK "nullable, indexed, ON DELETE SET NULL"
         json input_metadata
         json settings
         json result_json "nullable"

@@ -37,7 +37,9 @@ def _login(client: TestClient, email: str, password: str) -> tuple[dict[str, str
     return {"Authorization": f"Bearer {body['access_token']}"}, body["user"]
 
 
-def test_password_hashing_and_jwt_validation():
+def test_password_hashing_and_jwt_validation(monkeypatch):
+    import app.auth.security as sec
+
     hashed = hash_password("S3curePass!")
     assert hashed != "S3curePass!"
     assert verify_password("S3curePass!", hashed) is True
@@ -54,18 +56,19 @@ def test_password_hashing_and_jwt_validation():
     assert claims["sub"] == "u-1"
     assert claims["role"] == "admin"
 
+    # Wrong secret rejected
     with pytest.raises(AuthenticationError):
         decode_access_token(token, secret_key="wrong-secret")
 
-    expired = create_access_token(
-        user_id="u-1",
-        email="a@example.com",
-        role="admin",
-        secret_key="test-secret-key",
-        ttl_minutes=0,
-    )
+    # Tampered signature rejected
     with pytest.raises(AuthenticationError):
-        decode_access_token(expired + "tampered", secret_key="test-secret-key")
+        decode_access_token(token + "tampered", secret_key="test-secret-key")
+
+    # Expired token rejected
+    real_time = sec.time.time
+    monkeypatch.setattr(sec.time, "time", lambda: real_time() + 10 * 60)
+    with pytest.raises(AuthenticationError, match="expired"):
+        decode_access_token(token, secret_key="test-secret-key")
 
 
 def test_role_based_access_control(db_session_factory, monkeypatch):
@@ -179,6 +182,20 @@ def test_role_based_access_control(db_session_factory, monkeypatch):
         )
         assert promoted.status_code == 200
         assert promoted.json()["role"] == "assessor"
+
+        # Admin cannot enable openai when OPENAI_API_KEY is unset
+        bad_cfg = client.put(
+            "/api/v1/config",
+            headers=admin_hdr,
+            json={
+                "provider_name": "openai",
+                "model_name": "gpt-4o-mini",
+                "default_timeout_seconds": 15,
+                "default_max_retries": 3,
+            },
+        )
+        assert bad_cfg.status_code == 400
+        assert bad_cfg.json()["detail"]["error_code"] == "openai_key_missing"
 
         # Deactivated user cannot log in
         disabled = client.patch(

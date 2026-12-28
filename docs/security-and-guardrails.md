@@ -76,8 +76,19 @@ ReAct agents **cannot** execute arbitrary code, shell commands, SQL, or external
 
 ---
 
-## 6. Known Security Limitations
+## 6. Authentication & Role-Based Access Control (`backend/app/auth/`)
 
-- **No authentication / RBAC:** Intended for local/trusted-network assessment; add auth (e.g., JWT/OIDC) and rate limiting before exposing publicly.
+- **Password hashing:** `hashlib.pbkdf2_hmac("sha256", ..., iterations=260_000)` with 16-byte random salt and constant-time `hmac.compare_digest` verification.
+- **Session tokens:** Standard HS256 JWT signed with server-side `AUTH_SECRET_KEY`, checked for algorithm, signature (constant-time), `sub`, `role`, and `exp`.
+- **Least-privilege registration:** `POST /api/v1/auth/register` always assigns the read-only `viewer` role; only `admin` can promote users.
+- **Role matrix:**
+  - `admin`: all 5 tasks (including `benchmark`), view/delete any run, read/write provider config, full `/users` management (self-demotion, self-deactivation, and self-deletion blocked).
+  - `assessor`: reasoning tasks (`structured`, `consistency`, `react`, `verifier`), view/delete own runs only, read-only config.
+  - `viewer`: read-only access to all runs, traces, and config.
+- **Production hardening:** `deploy-production` requires `PROD_AUTH_SECRET_KEY` and defaults `SEED_DEMO_USERS=false`.
+
+## 7. Known Security Limitations
+
 - **No TLS termination in Nginx:** Terminate HTTPS at a reverse proxy/ingress or cloud load balancer in production.
+- **No rate limiting / lockout on `/auth/login`:** Add IP/account rate limiting before exposing publicly.
 - **In-process worker memory:** Do not set untrusted huge concurrency limits; a durable queue with per-tenant quotas is recommended for multi-user deployments.

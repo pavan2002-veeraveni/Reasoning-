@@ -6,9 +6,24 @@ export function ResultViewer({ run }: { run: RunRecord }) {
     return <p className="muted">No result payload yet.</p>;
   }
 
+  const metaChips = (
+    <div className="meta-strip">
+      {res.model && <span className="meta-chip">model: {res.model}</span>}
+      {(res.latency_ms !== undefined || run.duration_ms !== null) && (
+        <span className="meta-chip">latency: {res.latency_ms ?? run.duration_ms} ms</span>
+      )}
+      {res.token_usage && (
+        <span className="meta-chip">
+          tokens: {res.token_usage.prompt_tokens} in / {res.token_usage.completion_tokens} out ({res.token_usage.total_tokens} total)
+        </span>
+      )}
+    </div>
+  );
+
   if (run.task_type === "benchmark" && res.summary) {
     return (
       <div className="result-block">
+        {metaChips}
         <p className="muted">
           Evaluated <strong>{res.items_evaluated}</strong> items ({res.results_label}).
         </p>
@@ -36,12 +51,52 @@ export function ResultViewer({ run }: { run: RunRecord }) {
             ))}
           </tbody>
         </table>
+
+        {Array.isArray(res.items) && res.items.length > 0 && (
+          <details className="details-block">
+            <summary>Inspect Per-Item Breakdown ({res.items.length} items)</summary>
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Category</th>
+                    <th>Expected</th>
+                    <th>plain</th>
+                    <th>structured</th>
+                    <th>consistency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {res.items.map((item: any) => (
+                    <tr key={item.id}>
+                      <td><code>{item.id}</code></td>
+                      <td>{item.category}</td>
+                      <td><code>{item.expected}</code></td>
+                      {(["plain", "structured", "consistency"] as const).map((m) => {
+                        const cell = item.modes?.[m];
+                        if (!cell) return <td key={m}>—</td>;
+                        return (
+                          <td key={m} className={cell.correct ? "cell-ok" : "cell-err"}>
+                            {cell.correct ? "✓" : "✗"} <code>{cell.answer ?? cell.error ?? "err"}</code>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        )}
       </div>
     );
   }
 
   return (
     <div className="result-block">
+      {metaChips}
+
       {res.answer !== undefined && (
         <div className="answer-box">
           <span className="label">Final Answer</span>
@@ -84,7 +139,7 @@ export function ResultViewer({ run }: { run: RunRecord }) {
 
       {Array.isArray(res.trajectory) && (
         <div className="sub-block">
-          <h4>ReAct Trajectory ({res.steps_used} / {res.max_steps} steps)</h4>
+          <h4>ReAct Trajectory ({res.steps_used} / {res.max_steps ?? res.steps_used} steps)</h4>
           {res.trajectory.map((step: any) => (
             <div key={step.step} className="react-step">
               <div><strong>Step {step.step} — Thought:</strong> {step.thought}</div>

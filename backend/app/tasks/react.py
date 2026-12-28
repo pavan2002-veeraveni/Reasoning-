@@ -127,5 +127,12 @@ def run_react(
     )
     raise StepLimitReachedError(
         f"ReAct loop terminated after reaching hard cap of {capped_steps} steps.",
-        details={"steps_used": capped_steps, "trajectory": trajectory},
+        details={
+            "mode": "react",
+            "termination": "step_limit_reached",
+            "steps_used": capped_steps,
+            "max_steps": capped_steps,
+            "trajectory": trajectory,
+            "latency_ms": round(elapsed_ms, 2),
+        },
     )

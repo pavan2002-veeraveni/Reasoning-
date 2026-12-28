@@ -87,10 +87,10 @@ class GuardedProviderClient:
 
         for attempt in range(1, self.max_retries + 2):
             t0 = time.perf_counter()
+            pool = ThreadPoolExecutor(max_workers=1)
             try:
-                with ThreadPoolExecutor(max_workers=1) as pool:
-                    fut = pool.submit(self.provider.generate, messages, options)
-                    resp = fut.result(timeout=effective_timeout)
+                fut = pool.submit(self.provider.generate, messages, options)
+                resp = fut.result(timeout=effective_timeout)
                 elapsed_ms = (time.perf_counter() - t0) * 1000.0
                 self.tracer.record(
                     "model_call_succeeded",
@@ -166,6 +166,9 @@ class GuardedProviderClient:
                     attempt=attempt,
                 )
                 raise exc
+            finally:
+                # Non-blocking shutdown so timed-out provider calls return promptly
+                pool.shutdown(wait=False, cancel_futures=True)
 
         raise last_exc or TransientProviderError("Provider call failed after retries")
 

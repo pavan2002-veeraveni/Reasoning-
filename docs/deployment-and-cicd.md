@@ -70,6 +70,10 @@ Remote servers do **not** rebuild source code. They pull pre-built, immutable GH
 | `OPENAI_MODEL` | `gpt-4o-mini` | Backend | Default model name |
 | `MAX_INPUT_CHARS` / `MAX_TOKEN_BUDGET` / `MAX_OUTPUT_TOKENS` | `2000` / `4096` / `512` | Backend | Hard input/token caps |
 | `MAX_SAMPLES` / `MAX_REACT_STEPS` / `MAX_RETRIES` | `10` / `8` / `3` | Backend | Hard iteration/retry caps |
+| `AUTH_SECRET_KEY` | ephemeral dev secret | Backend only | HS256 JWT signing secret (**required** in staging/prod SSH deploy) |
+| `AUTH_TOKEN_TTL_MINUTES` | `480` | Backend | JWT access token lifetime in minutes |
+| `SEED_DEMO_USERS` | `true` (`false` in prod deploy) | Backend | Seed demo `admin`/`assessor`/`viewer` accounts on startup |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Backend | Comma-separated allowed CORS origins |
 | `CALL_TIMEOUT_SECONDS` | `15.0` | Backend | Per-call timeout cap (seconds) |
 | `VITE_API_BASE_URL` | `/` (Docker build arg) | Frontend build | Base API URL compiled into Vite bundle (`/` uses Nginx proxy) |
 

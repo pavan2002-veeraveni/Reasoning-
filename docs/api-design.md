@@ -5,23 +5,30 @@ All endpoints are served under `/api/v1` by FastAPI (`backend/app/api/routes.py`
 - **Direct backend URL:** `http://localhost:8000` (interactive OpenAPI docs at `/docs`)
 - **Via Docker Nginx proxy:** `http://localhost:5173/api/v1/...`
 - **Content-Type:** `application/json`
-- **Authentication:** None (local single-user assessment console)
+- **Authentication:** HS256 JWT Bearer token (`Authorization: Bearer <token>`) required on all routes except `/health`, `/auth/login`, and `/auth/register`.
 
 ---
 
 ## 1. Endpoint Summary
 
-| Method | Path | Success Status | Description |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/v1/health` | `200` | Liveness check & default provider metadata |
-| `GET` | `/api/v1/config` | `200` | Retrieve persisted provider configuration |
-| `PUT` | `/api/v1/config` | `200` | Update active provider, model, timeout, and retry defaults |
-| `POST` | `/api/v1/runs` | `202` | Validate & submit a reasoning or benchmark run |
-| `GET` | `/api/v1/runs` | `200` | List recent runs with optional `task_type`/`status` filters |
-| `GET` | `/api/v1/runs/{run_id}` | `200` | Get a single run's status, settings, and result |
-| `GET` | `/api/v1/runs/{run_id}/traces` | `200` | List ordered sanitized trace events for a run |
-| `DELETE` | `/api/v1/runs/{run_id}` | `200` | Delete a run and cascade-delete its trace events |
-| `GET` | `/api/v1/benchmark/items` | `200` | Return the 20 fixed benchmark items |
+| Method | Path | Auth / Permission | Success | Description |
+| :--- | :--- | :--- | :---: | :--- |
+| `GET` | `/api/v1/health` | Public | `200` | Liveness check, provider & auth metadata |
+| `POST` | `/api/v1/auth/login` | Public | `200` | Authenticate email/password → JWT + user profile |
+| `POST` | `/api/v1/auth/register` | Public | `201` | Self-register account (always assigned `viewer` role) |
+| `GET` | `/api/v1/auth/me` | Authenticated | `200` | Current user profile, `permissions[]`, `allowed_tasks[]` |
+| `GET` | `/api/v1/users` | `users:manage` (`admin`) | `200` | List all user accounts |
+| `POST` | `/api/v1/users` | `users:manage` (`admin`) | `201` | Provision a user with explicit role |
+| `PATCH` | `/api/v1/users/{user_id}` | `users:manage` (`admin`) | `200` | Update name, role, active state, or password |
+| `DELETE` | `/api/v1/users/{user_id}` | `users:manage` (`admin`) | `200` | Delete user (self-deletion blocked) |
+| `GET` | `/api/v1/config` | `config:read` | `200` | Retrieve persisted provider configuration |
+| `PUT` | `/api/v1/config` | `config:write` (`admin`) | `200` | Update provider/model/defaults (rejects `openai` without server key) |
+| `POST` | `/api/v1/runs` | `runs:create_reasoning` / `runs:create_benchmark` | `202` | Validate & submit a reasoning or benchmark run |
+| `GET` | `/api/v1/runs` | Authenticated | `200` | List runs (`admin`/`viewer`: all; `assessor`: own + legacy) |
+| `GET` | `/api/v1/runs/{run_id}` | Owner or `runs:read_all` | `200` | Get a single run's status, settings, and result |
+| `GET` | `/api/v1/runs/{run_id}/traces` | Owner or `runs:read_all` | `200` | List ordered sanitized trace events for a run |
+| `DELETE` | `/api/v1/runs/{run_id}` | `runs:delete_any` / own `runs:delete_own` | `200` | Delete a run and cascade-delete its trace events |
+| `GET` | `/api/v1/benchmark/items` | Authenticated | `200` | Return the 20 fixed benchmark items |
 
 ---
 
@@ -207,8 +214,11 @@ Domain errors return FastAPI's HTTP error envelope:
 
 | HTTP Status | `error_code` | Trigger |
 | :---: | :--- | :--- |
-| `400` | `tool_not_allowed` | ReAct action outside allowlist |
-| `404` | `not_found` | Unknown `run_id` |
+| `400` | `tool_not_allowed` / `openai_key_missing` / `self_*_blocked` | Disallowed ReAct tool, enabling `openai` without key, or admin self-demotion/deactivation/delete |
+| `401` | `unauthorized` / `invalid_credentials` | Missing, invalid, expired token, or wrong password |
+| `403` | `forbidden` / `account_disabled` | Insufficient role permission, accessing another user's run, or disabled account |
+| `404` | `not_found` | Unknown `run_id` or `user_id` |
+| `409` | `email_exists` | Duplicate email on register / user create |
 | `422` | `budget_rejected` / Pydantic | Missing question, extra fields, or cap exceeded |
 | `502` | `invalid_model_output` / `provider_client_error` | Malformed JSON/schema quarantine or non-retryable upstream 4xx |
 | `503` | `transient_provider_error` | Transient 429/5xx/connection errors exhausted retries |

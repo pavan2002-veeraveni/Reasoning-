@@ -383,6 +383,9 @@ jobs:
           MODEL_PROVIDER: ${{ vars.STAGING_MODEL_PROVIDER || 'fake' }}
           OPENAI_MODEL: ${{ vars.STAGING_OPENAI_MODEL || 'gpt-4o-mini' }}
           OPENAI_API_KEY: ${{ secrets.STAGING_OPENAI_API_KEY }}
+          AUTH_SECRET_KEY: ${{ secrets.STAGING_AUTH_SECRET_KEY }}
+          AUTH_TOKEN_TTL_MINUTES: ${{ vars.STAGING_AUTH_TOKEN_TTL_MINUTES || '480' }}
+          SEED_DEMO_USERS: ${{ vars.STAGING_SEED_DEMO_USERS || 'true' }}
           POSTGRES_USER: ${{ secrets.STAGING_POSTGRES_USER || 'postgres' }}
           POSTGRES_PASSWORD: ${{ secrets.STAGING_POSTGRES_PASSWORD || 'postgres' }}
           POSTGRES_DB: ${{ vars.STAGING_POSTGRES_DB || 'reasoning_assessment_staging' }}
@@ -390,6 +393,10 @@ jobs:
           BACKEND_PORT: ${{ vars.STAGING_BACKEND_PORT || '8000' }}
         run: |
           set -euo pipefail
+          if [ -z "$AUTH_SECRET_KEY" ]; then
+            echo "::error::STAGING_AUTH_SECRET_KEY secret is required for staging deployment."
+            exit 1
+          fi
           PORT="${SSH_PORT:-22}"
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -410,6 +417,9 @@ jobs:
             printf 'MODEL_PROVIDER=%s\n' "$MODEL_PROVIDER"
             printf 'OPENAI_MODEL=%s\n' "$OPENAI_MODEL"
             printf 'OPENAI_API_KEY=%s\n' "$OPENAI_API_KEY"
+            printf 'AUTH_SECRET_KEY=%s\n' "$AUTH_SECRET_KEY"
+            printf 'AUTH_TOKEN_TTL_MINUTES=%s\n' "$AUTH_TOKEN_TTL_MINUTES"
+            printf 'SEED_DEMO_USERS=%s\n' "$SEED_DEMO_USERS"
             printf 'POSTGRES_USER=%s\n' "$POSTGRES_USER"
             printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD"
             printf 'POSTGRES_DB=%s\n' "$POSTGRES_DB"
@@ -522,6 +532,9 @@ jobs:
           MODEL_PROVIDER: ${{ vars.PROD_MODEL_PROVIDER || 'fake' }}
           OPENAI_MODEL: ${{ vars.PROD_OPENAI_MODEL || 'gpt-4o-mini' }}
           OPENAI_API_KEY: ${{ secrets.PROD_OPENAI_API_KEY }}
+          AUTH_SECRET_KEY: ${{ secrets.PROD_AUTH_SECRET_KEY }}
+          AUTH_TOKEN_TTL_MINUTES: ${{ vars.PROD_AUTH_TOKEN_TTL_MINUTES || '480' }}
+          SEED_DEMO_USERS: ${{ vars.PROD_SEED_DEMO_USERS || 'false' }}
           POSTGRES_USER: ${{ secrets.PROD_POSTGRES_USER || 'postgres' }}
           POSTGRES_PASSWORD: ${{ secrets.PROD_POSTGRES_PASSWORD || 'postgres' }}
           POSTGRES_DB: ${{ vars.PROD_POSTGRES_DB || 'reasoning_assessment' }}
@@ -529,6 +542,10 @@ jobs:
           BACKEND_PORT: ${{ vars.PROD_BACKEND_PORT || '8000' }}
         run: |
           set -euo pipefail
+          if [ -z "$AUTH_SECRET_KEY" ]; then
+            echo "::error::PROD_AUTH_SECRET_KEY secret is required for production deployment."
+            exit 1
+          fi
           PORT="${SSH_PORT:-22}"
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -549,6 +566,9 @@ jobs:
             printf 'MODEL_PROVIDER=%s\n' "$MODEL_PROVIDER"
             printf 'OPENAI_MODEL=%s\n' "$OPENAI_MODEL"
             printf 'OPENAI_API_KEY=%s\n' "$OPENAI_API_KEY"
+            printf 'AUTH_SECRET_KEY=%s\n' "$AUTH_SECRET_KEY"
+            printf 'AUTH_TOKEN_TTL_MINUTES=%s\n' "$AUTH_TOKEN_TTL_MINUTES"
+            printf 'SEED_DEMO_USERS=%s\n' "$SEED_DEMO_USERS"
             printf 'POSTGRES_USER=%s\n' "$POSTGRES_USER"
             printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD"
             printf 'POSTGRES_DB=%s\n' "$POSTGRES_DB"
