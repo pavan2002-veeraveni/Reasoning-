@@ -1,0 +1,159 @@
+{
+  "run_id": "trace-05-benchmark-20",
+  "summary": {
+    "plain": {
+      "correct": 18,
+      "total": 20,
+      "accuracy": 0.9,
+      "failures": 0,
+      "mean_latency_ms": 2.09,
+      "median_latency_ms": 2.09
+    },
+    "structured": {
+      "correct": 19,
+      "total": 20,
+      "accuracy": 0.95,
+      "failures": 0,
+      "mean_latency_ms": 2.03,
+      "median_latency_ms": 2.12
+    },
+    "consistency": {
+      "correct": 20,
+      "total": 20,
+      "accuracy": 1.0,
+      "failures": 0,
+      "mean_latency_ms": 10.16,
+      "median_latency_ms": 10.27
+    }
+  },
+  "items_evaluated": 20,
+  "events_count": 441,
+  "sample_events": [
+    {
+      "id": "6ea384d4-335e-45c9-a12e-b53f3aa9a847",
+      "run_id": "trace-05-benchmark-20",
+      "sequence": 437,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:27.323251+00:00",
+      "call_id": "a462bb8d-18c",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.8,
+        "task_hint": "consistency",
+        "prompt_meta": {
+          "prompt_sha256": "40ed2094887a4045",
+          "char_length": 86,
+          "estimated_tokens": 22
+        }
+      }
+    },
+    {
+      "id": "63a3d140-2a52-4620-ba8d-2b2e5efe1c07",
+      "run_id": "trace-05-benchmark-20",
+      "sequence": 438,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:27.324485+00:00",
+      "call_id": "a462bb8d-18c",
+      "duration_ms": 1.11,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 55,
+        "completion_tokens": 48,
+        "total_tokens": 103
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 120
+      }
+    },
+    {
+      "id": "48957b11-c323-4041-87fa-25e1b7b9cc04",
+      "run_id": "trace-05-benchmark-20",
+      "sequence": 439,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:27.324749+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "StructuredReasoningOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "d5311dd1-8dad-445a-b6c6-e5192d7cc6b6",
+      "run_id": "trace-05-benchmark-20",
+      "sequence": 440,
+      "event_type": "consistency_vote_summary",
+      "timestamp": "2026-12-28T07:20:27.324877+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "samples_requested": 5,
+        "valid_samples": 5,
+        "invalid_samples": 0,
+        "temperature": 0.8,
+        "vote_spread": {
+          "14": 4,
+          "15": 1
+        },
+        "winner": "14",
+        "winner_votes": 4,
+        "is_tie": false,
+        "tied_answers": [],
+        "tie_policy": "lexicographical_normalized_answer",
+        "confidence": 0.8
+      }
+    },
+    {
+      "id": "3d95c20e-2c89-4db5-bb08-6db873fba0b6",
+      "run_id": "trace-05-benchmark-20",
+      "sequence": 441,
+      "event_type": "benchmark_completed",
+      "timestamp": "2026-12-28T07:20:27.325791+00:00",
+      "call_id": null,
+      "duration_ms": 292.35,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "items_evaluated": 20,
+        "summary": {
+          "plain": {
+            "correct": 18,
+            "total": 20,
+            "accuracy": 0.9,
+            "failures": 0,
+            "mean_latency_ms": 2.09,
+            "median_latency_ms": 2.09
+          },
+          "structured": {
+            "correct": 19,
+            "total": 20,
+            "accuracy": 0.95,
+            "failures": 0,
+            "mean_latency_ms": 2.03,
+            "median_latency_ms": 2.12
+          },
+          "consistency": {
+            "correct": 20,
+            "total": 20,
+            "accuracy": 1.0,
+            "failures": 0,
+            "mean_latency_ms": 10.16,
+            "median_latency_ms": 10.27
+          }
+        },
+        "note": "Deterministic offline fake provider results"
+      }
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "run_id": "trace-03-react-tools",
+  "result": {
+    "mode": "react",
+    "answer": "126",
+    "termination": "explicit_finish",
+    "steps_used": 2,
+    "max_steps": 6,
+    "trajectory": [
+      {
+        "step": 1,
+        "thought": "I will use the allowlisted calculator to compute 14 * 9.",
+        "action": "calculator",
+        "action_input": {
+          "expression": "14 * 9"
+        },
+        "observation": "126"
+      },
+      {
+        "step": 2,
+        "thought": "The tool returned 126. I now have enough evidence to finish.",
+        "action": "finish",
+        "action_input": {
+          "answer": "126"
+        },
+        "observation": null
+      }
+    ],
+    "latency_ms": 5.08
+  },
+  "events": [
+    {
+      "id": "03ef2907-1a5d-4abc-bb38-83b560956e0d",
+      "run_id": "trace-03-react-tools",
+      "sequence": 1,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:26.771619+00:00",
+      "call_id": "bc7b3861-cbc",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "react",
+        "prompt_meta": {
+          "prompt_sha256": "a05c9400a7ff158c",
+          "char_length": 36,
+          "estimated_tokens": 9
+        }
+      }
+    },
+    {
+      "id": "34d18104-9752-460e-b743-29ce9f7f48df",
+      "run_id": "trace-03-react-tools",
+      "sequence": 2,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:26.773468+00:00",
+      "call_id": "bc7b3861-cbc",
+      "duration_ms": 1.71,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 65,
+        "completion_tokens": 30,
+        "total_tokens": 95
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 137
+      }
+    },
+    {
+      "id": "34182f40-69cc-4f28-8cc5-7cba933c462d",
+      "run_id": "trace-03-react-tools",
+      "sequence": 3,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:26.773774+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "ReActStepOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "af029123-2768-4e65-8ba2-657e78367813",
+      "run_id": "trace-03-react-tools",
+      "sequence": 4,
+      "event_type": "react_thought_action",
+      "timestamp": "2026-12-28T07:20:26.773839+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 1,
+        "thought": "I will use the allowlisted calculator to compute 14 * 9.",
+        "action": "calculator",
+        "action_input": {
+          "expression": "14 * 9"
+        }
+      }
+    },
+    {
+      "id": "16cb74a9-08b2-4342-a591-b7a66a2452d3",
+      "run_id": "trace-03-react-tools",
+      "sequence": 5,
+      "event_type": "react_observation",
+      "timestamp": "2026-12-28T07:20:26.774071+00:00",
+      "call_id": null,
+      "duration_ms": 0.11,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 1,
+        "tool": "calculator",
+        "observation": "126"
+      }
+    },
+    {
+      "id": "1a856550-d7bf-48d4-8055-2a1a6881d4dc",
+      "run_id": "trace-03-react-tools",
+      "sequence": 6,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:26.774445+00:00",
+      "call_id": "940c9a23-529",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "react",
+        "prompt_meta": {
+          "prompt_sha256": "ea7895fc70d08a5c",
+          "char_length": 16,
+          "estimated_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "adca1966-3746-40da-a46b-6513f7ddd0f9",
+      "run_id": "trace-03-react-tools",
+      "sequence": 7,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:26.776075+00:00",
+      "call_id": "940c9a23-529",
+      "duration_ms": 1.41,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 80,
+        "completion_tokens": 28,
+        "total_tokens": 108
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 130
+      }
+    },
+    {
+      "id": "031b79a5-7189-4098-ad2c-0c6ab03eff5d",
+      "run_id": "trace-03-react-tools",
+      "sequence": 8,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:26.776422+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "ReActStepOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "4338f777-885c-4247-906f-7a8a21f53867",
+      "run_id": "trace-03-react-tools",
+      "sequence": 9,
+      "event_type": "react_thought_action",
+      "timestamp": "2026-12-28T07:20:26.776476+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 2,
+        "thought": "The tool returned 126. I now have enough evidence to finish.",
+        "action": "finish",
+        "action_input": {
+          "answer": "126"
+        }
+      }
+    },
+    {
+      "id": "f3556921-fdc9-410a-83d8-f0870feba65c",
+      "run_id": "trace-03-react-tools",
+      "sequence": 10,
+      "event_type": "react_finished",
+      "timestamp": "2026-12-28T07:20:26.776534+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 2,
+        "termination": "explicit_finish",
+        "answer": "126"
+      }
+    }
+  ]
+}

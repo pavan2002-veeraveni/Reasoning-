@@ -1,0 +1,227 @@
+{
+  "run_id": "trace-01-structured-verifier",
+  "structured_result": {
+    "mode": "structured",
+    "answer": "400",
+    "reasoning_steps": [
+      "Identify the arithmetic expression: 17 * 23 + 9.",
+      "Evaluate 17 * 23 + 9 step by step using standard operator precedence.",
+      "Confirm the final numeric result is 400."
+    ],
+    "validation_status": "valid",
+    "latency_ms": 7.8,
+    "model": "gpt-4o-mini",
+    "token_usage": {
+      "prompt_tokens": 50,
+      "completion_tokens": 45,
+      "total_tokens": 95
+    }
+  },
+  "verifier_result": {
+    "mode": "verifier",
+    "answer": "400",
+    "reasoning_steps": [
+      "Identify the arithmetic expression: 17 * 23 + 9.",
+      "Evaluate 17 * 23 + 9 step by step using standard operator precedence.",
+      "Confirm the final numeric result is 400."
+    ],
+    "generated_candidate": true,
+    "verifier": {
+      "pass": true,
+      "reason": "The supplied concise reasoning steps logically support the proposed answer.",
+      "disclaimer": "Checks consistency between supplied steps and answer, not universal factual truth."
+    },
+    "latency_ms": 5.83,
+    "model": "gpt-4o-mini"
+  },
+  "events": [
+    {
+      "id": "61315bb2-aabd-461f-b0fd-127db3267c8f",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 1,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:26.740743+00:00",
+      "call_id": "263991b6-455",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "structured",
+        "prompt_meta": {
+          "prompt_sha256": "a3138e647d8f4b39",
+          "char_length": 20,
+          "estimated_tokens": 5
+        }
+      }
+    },
+    {
+      "id": "c8bc60d3-05e7-424e-90d7-17f8723e581b",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 2,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:26.746126+00:00",
+      "call_id": "263991b6-455",
+      "duration_ms": 4.97,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 50,
+        "completion_tokens": 45,
+        "total_tokens": 95
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 207
+      }
+    },
+    {
+      "id": "3584a0e5-39aa-49e1-9c90-9b20464b4e12",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 3,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:26.746710+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "StructuredReasoningOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "7886ad52-c743-45ae-b054-c869a0c18a22",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 4,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:26.746947+00:00",
+      "call_id": "0bb305b2-8b9",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "structured",
+        "prompt_meta": {
+          "prompt_sha256": "a3138e647d8f4b39",
+          "char_length": 20,
+          "estimated_tokens": 5
+        }
+      }
+    },
+    {
+      "id": "0f14ee5a-cd92-47ec-95aa-1768cc4ca371",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 5,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:26.748735+00:00",
+      "call_id": "0bb305b2-8b9",
+      "duration_ms": 1.51,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 50,
+        "completion_tokens": 45,
+        "total_tokens": 95
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 207
+      }
+    },
+    {
+      "id": "d149e0e0-126d-4e82-9db9-6ffd37858c89",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 6,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:26.749284+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "StructuredReasoningOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "48498e98-12d2-4c74-a685-db080a7cd4b7",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 7,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:26.749784+00:00",
+      "call_id": "588813fb-d2c",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "verifier",
+        "prompt_meta": {
+          "prompt_sha256": "91a3e25a08937c10",
+          "char_length": 304,
+          "estimated_tokens": 76
+        }
+      }
+    },
+    {
+      "id": "fdde8d7a-6305-4610-8577-82d56bdbe1b4",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 8,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:26.752137+00:00",
+      "call_id": "588813fb-d2c",
+      "duration_ms": 2.09,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 70,
+        "completion_tokens": 25,
+        "total_tokens": 95
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 103
+      }
+    },
+    {
+      "id": "72f55370-6aad-47b0-8940-693d02322d86",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 9,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:26.752542+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "VerifierOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "f15f343f-ecdc-4f51-adb9-0d27d7f80e6a",
+      "run_id": "trace-01-structured-verifier",
+      "sequence": 10,
+      "event_type": "verifier_verdict",
+      "timestamp": "2026-12-28T07:20:26.752670+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "pass": true,
+        "reason": "The supplied concise reasoning steps logically support the proposed answer.",
+        "generated_candidate": true,
+        "disclaimer": "Checks step-to-answer consistency only; does not guarantee external factual truth."
+      }
+    }
+  ]
+}

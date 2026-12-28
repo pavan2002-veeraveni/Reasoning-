@@ -1,0 +1,513 @@
+{
+  "run_id": "trace-04-guardrails",
+  "events": [
+    {
+      "id": "370de0c1-1846-434d-b1cc-76ddd5067f5c",
+      "run_id": "trace-04-guardrails",
+      "sequence": 1,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:26.778360+00:00",
+      "call_id": "258700c6-f23",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "generic",
+        "prompt_meta": {
+          "prompt_sha256": "8f434346648f6b96",
+          "char_length": 2,
+          "estimated_tokens": 1
+        }
+      }
+    },
+    {
+      "id": "3a908531-2156-4414-98f0-45df0d69fbd0",
+      "run_id": "trace-04-guardrails",
+      "sequence": 2,
+      "event_type": "model_call_timeout",
+      "timestamp": "2026-12-28T07:20:26.982447+00:00",
+      "call_id": "258700c6-f23",
+      "duration_ms": 203.83,
+      "attempt": 1,
+      "token_usage": null,
+      "payload": {
+        "timeout_seconds": 0.03,
+        "will_retry": false
+      }
+    },
+    {
+      "id": "6a170cb3-a95a-400f-a654-f944a38b0c1e",
+      "run_id": "trace-04-guardrails",
+      "sequence": 3,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:26.982734+00:00",
+      "call_id": "8949aa3e-71c",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "plain",
+        "prompt_meta": {
+          "prompt_sha256": "52cb6b5e4a038af1",
+          "char_length": 12,
+          "estimated_tokens": 3
+        }
+      }
+    },
+    {
+      "id": "fc499056-0866-407f-89d5-63709816e2c5",
+      "run_id": "trace-04-guardrails",
+      "sequence": 4,
+      "event_type": "model_call_transient_error",
+      "timestamp": "2026-12-28T07:20:26.984245+00:00",
+      "call_id": "8949aa3e-71c",
+      "duration_ms": 1.31,
+      "attempt": 1,
+      "token_usage": null,
+      "payload": {
+        "error": "Simulated transient 429 rate limit",
+        "will_retry": true
+      }
+    },
+    {
+      "id": "fbb3360a-69b6-4f73-9dce-123687e155cb",
+      "run_id": "trace-04-guardrails",
+      "sequence": 5,
+      "event_type": "model_call_retry_scheduled",
+      "timestamp": "2026-12-28T07:20:26.984372+00:00",
+      "call_id": "8949aa3e-71c",
+      "duration_ms": null,
+      "attempt": 1,
+      "token_usage": null,
+      "payload": {
+        "reason": "transient_error",
+        "backoff_seconds": 0.01,
+        "next_attempt": 2
+      }
+    },
+    {
+      "id": "5c8c39fd-7c81-4c99-9f52-99f8aa4fdec5",
+      "run_id": "trace-04-guardrails",
+      "sequence": 6,
+      "event_type": "model_call_transient_error",
+      "timestamp": "2026-12-28T07:20:26.996325+00:00",
+      "call_id": "8949aa3e-71c",
+      "duration_ms": 1.29,
+      "attempt": 2,
+      "token_usage": null,
+      "payload": {
+        "error": "Simulated transient 429 rate limit",
+        "will_retry": true
+      }
+    },
+    {
+      "id": "ed395223-f373-46ca-8d6d-eec6582fa621",
+      "run_id": "trace-04-guardrails",
+      "sequence": 7,
+      "event_type": "model_call_retry_scheduled",
+      "timestamp": "2026-12-28T07:20:26.996496+00:00",
+      "call_id": "8949aa3e-71c",
+      "duration_ms": null,
+      "attempt": 2,
+      "token_usage": null,
+      "payload": {
+        "reason": "transient_error",
+        "backoff_seconds": 0.02,
+        "next_attempt": 3
+      }
+    },
+    {
+      "id": "048b53f4-5a4e-4462-8df8-ff20cdfb02a6",
+      "run_id": "trace-04-guardrails",
+      "sequence": 8,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:27.020471+00:00",
+      "call_id": "8949aa3e-71c",
+      "duration_ms": 2.84,
+      "attempt": 3,
+      "token_usage": {
+        "prompt_tokens": 35,
+        "completion_tokens": 12,
+        "total_tokens": 47
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 15
+      }
+    },
+    {
+      "id": "b3c4046c-729a-42cf-89b9-da558fad9deb",
+      "run_id": "trace-04-guardrails",
+      "sequence": 9,
+      "event_type": "budget_rejected",
+      "timestamp": "2026-12-28T07:20:27.020732+00:00",
+      "call_id": "d8b8bafb-62f",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "estimated_input_tokens": 75,
+        "requested_output_tokens": 64,
+        "projected_total": 139,
+        "max_token_budget": 40
+      }
+    },
+    {
+      "id": "db79abe8-73e7-4d8d-bb87-0ec437dd3d03",
+      "run_id": "trace-04-guardrails",
+      "sequence": 10,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:27.021051+00:00",
+      "call_id": "bcd820e4-c02",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "structured",
+        "prompt_meta": {
+          "prompt_sha256": "52cb6b5e4a038af1",
+          "char_length": 12,
+          "estimated_tokens": 3
+        }
+      }
+    },
+    {
+      "id": "f5e8c1fe-7dd1-4af4-bb24-cf2cd5564539",
+      "run_id": "trace-04-guardrails",
+      "sequence": 11,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:27.022860+00:00",
+      "call_id": "bcd820e4-c02",
+      "duration_ms": 1.59,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 20,
+        "completion_tokens": 5,
+        "total_tokens": 25
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 15
+      }
+    },
+    {
+      "id": "9c3f4d99-8a12-4423-83d9-fd6965af3355",
+      "run_id": "trace-04-guardrails",
+      "sequence": 12,
+      "event_type": "output_quarantined",
+      "timestamp": "2026-12-28T07:20:27.023182+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "reason": "invalid_json",
+        "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+        "preview": "{not valid json"
+      }
+    },
+    {
+      "id": "81cd58aa-d1a6-454d-88ba-ba6cebd6e0f9",
+      "run_id": "trace-04-guardrails",
+      "sequence": 13,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:27.023436+00:00",
+      "call_id": "923b931c-164",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "react",
+        "prompt_meta": {
+          "prompt_sha256": "beba3524ed21c7b7",
+          "char_length": 12,
+          "estimated_tokens": 3
+        }
+      }
+    },
+    {
+      "id": "ab9e59a7-9d16-4a90-9160-82af118e5528",
+      "run_id": "trace-04-guardrails",
+      "sequence": 14,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:27.024977+00:00",
+      "call_id": "923b931c-164",
+      "duration_ms": 1.33,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 60,
+        "completion_tokens": 25,
+        "total_tokens": 85
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 112
+      }
+    },
+    {
+      "id": "e6eb6ba9-7e60-41b9-ac67-e8b00fd0259b",
+      "run_id": "trace-04-guardrails",
+      "sequence": 15,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:27.025299+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "ReActStepOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "2fc3f70b-d16b-4f3f-bb0b-162bdddd1e0e",
+      "run_id": "trace-04-guardrails",
+      "sequence": 16,
+      "event_type": "react_thought_action",
+      "timestamp": "2026-12-28T07:20:27.025360+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 1,
+        "thought": "I should recalculate to be sure.",
+        "action": "calculator",
+        "action_input": {
+          "expression": "1 + 1"
+        }
+      }
+    },
+    {
+      "id": "6c428ae1-b05b-484b-b18b-77a00c38bbab",
+      "run_id": "trace-04-guardrails",
+      "sequence": 17,
+      "event_type": "react_observation",
+      "timestamp": "2026-12-28T07:20:27.025534+00:00",
+      "call_id": null,
+      "duration_ms": 0.1,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 1,
+        "tool": "calculator",
+        "observation": "2"
+      }
+    },
+    {
+      "id": "231e634b-2dc4-4253-b071-9f1cc693b3c4",
+      "run_id": "trace-04-guardrails",
+      "sequence": 18,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:27.025805+00:00",
+      "call_id": "a070cf98-fe7",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "react",
+        "prompt_meta": {
+          "prompt_sha256": "39941c10cf388ef0",
+          "char_length": 14,
+          "estimated_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "59635de6-10fd-4c95-bca1-044d86a9178d",
+      "run_id": "trace-04-guardrails",
+      "sequence": 19,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:27.027714+00:00",
+      "call_id": "a070cf98-fe7",
+      "duration_ms": 1.77,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 60,
+        "completion_tokens": 25,
+        "total_tokens": 85
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 112
+      }
+    },
+    {
+      "id": "d63dc5e4-f1ed-4d34-988e-2725c5aa7942",
+      "run_id": "trace-04-guardrails",
+      "sequence": 20,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:27.028012+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "ReActStepOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "3f4eeb08-5431-4481-822f-1a8a9620c058",
+      "run_id": "trace-04-guardrails",
+      "sequence": 21,
+      "event_type": "react_thought_action",
+      "timestamp": "2026-12-28T07:20:27.028075+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 2,
+        "thought": "I should recalculate to be sure.",
+        "action": "calculator",
+        "action_input": {
+          "expression": "1 + 1"
+        }
+      }
+    },
+    {
+      "id": "d7c669cb-53f1-44be-abec-815ecc57816e",
+      "run_id": "trace-04-guardrails",
+      "sequence": 22,
+      "event_type": "react_observation",
+      "timestamp": "2026-12-28T07:20:27.028237+00:00",
+      "call_id": null,
+      "duration_ms": 0.09,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 2,
+        "tool": "calculator",
+        "observation": "2"
+      }
+    },
+    {
+      "id": "654e5d58-0c6f-4a7c-95fd-69b90f108ba1",
+      "run_id": "trace-04-guardrails",
+      "sequence": 23,
+      "event_type": "model_call_started",
+      "timestamp": "2026-12-28T07:20:27.028469+00:00",
+      "call_id": "1775b8bd-ffe",
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "temperature": 0.0,
+        "task_hint": "react",
+        "prompt_meta": {
+          "prompt_sha256": "39941c10cf388ef0",
+          "char_length": 14,
+          "estimated_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "5856a212-0d92-426d-8155-2997fbdeb35b",
+      "run_id": "trace-04-guardrails",
+      "sequence": 24,
+      "event_type": "model_call_succeeded",
+      "timestamp": "2026-12-28T07:20:27.030064+00:00",
+      "call_id": "1775b8bd-ffe",
+      "duration_ms": 1.44,
+      "attempt": 1,
+      "token_usage": {
+        "prompt_tokens": 60,
+        "completion_tokens": 25,
+        "total_tokens": 85
+      },
+      "payload": {
+        "provider": "fake",
+        "model": "gpt-4o-mini",
+        "response_chars": 112
+      }
+    },
+    {
+      "id": "99809cc2-aaf6-4dc7-983f-bf440a7e6edc",
+      "run_id": "trace-04-guardrails",
+      "sequence": 25,
+      "event_type": "output_validated",
+      "timestamp": "2026-12-28T07:20:27.030343+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "schema": "ReActStepOutput",
+        "valid": true
+      }
+    },
+    {
+      "id": "fa321fe6-f960-45d5-b86f-87c72aa422d9",
+      "run_id": "trace-04-guardrails",
+      "sequence": 26,
+      "event_type": "react_thought_action",
+      "timestamp": "2026-12-28T07:20:27.030397+00:00",
+      "call_id": null,
+      "duration_ms": null,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 3,
+        "thought": "I should recalculate to be sure.",
+        "action": "calculator",
+        "action_input": {
+          "expression": "1 + 1"
+        }
+      }
+    },
+    {
+      "id": "18019d87-5c73-43d5-97cd-7d59e19a4c26",
+      "run_id": "trace-04-guardrails",
+      "sequence": 27,
+      "event_type": "react_observation",
+      "timestamp": "2026-12-28T07:20:27.030605+00:00",
+      "call_id": null,
+      "duration_ms": 0.15,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "step": 3,
+        "tool": "calculator",
+        "observation": "2"
+      }
+    },
+    {
+      "id": "01a7c477-37dd-4186-b780-edf3e42318f7",
+      "run_id": "trace-04-guardrails",
+      "sequence": 28,
+      "event_type": "react_step_limit_reached",
+      "timestamp": "2026-12-28T07:20:27.030717+00:00",
+      "call_id": null,
+      "duration_ms": 7.4,
+      "attempt": null,
+      "token_usage": null,
+      "payload": {
+        "max_steps": 3,
+        "termination": "step_limit_reached",
+        "message": "ReAct loop terminated after reaching hard cap of 3 steps."
+      }
+    }
+  ]
+}
