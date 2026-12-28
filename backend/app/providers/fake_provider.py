@@ -1,18 +1,18 @@
 import json
 import re
 import time
-from typing import Optional
 
 from app.errors import ProviderClientError, TransientProviderError
 from app.providers.base import CallOptions, ProviderResponse
-from app.tools.allowlist import safe_calculate
+from app.tools.allowlist import FIXTURE_FACTS, match_fact_key, safe_calculate
 
 
 class DeterministicFakeProvider:
     """Offline, repeatable provider for tests and local demonstrations.
 
     Supports deterministic arithmetic solving, controlled vote spread for self-consistency,
-    multi-step ReAct tool calls, verifier checks, and injectable failure modes.
+    multi-step ReAct tool calls (both calculator & informational lookup_fact), verifier checks,
+    built-in conceptual/factual knowledge, and injectable failure modes.
     """
 
     name = "fake"
@@ -37,8 +37,9 @@ class DeterministicFakeProvider:
         self.force_tie = force_tie
         self.call_count = 0
 
-    def _solve_question_deterministically(self, text: str) -> tuple[list[str], str]:
-        # Check for known benchmark/arithmetic patterns
+    def _solve_question_deterministically(self, text: str) -> tuple[list[str], str, bool]:
+        """Return (reasoning_steps, answer, is_numeric_or_benchmark)."""
+        # 1. Explicit arithmetic expressions
         expr_match = re.search(r"([0-9]+(?:\.[0-9]+)?(?:\s*[+\-*/()]\s*[0-9]+(?:\.[0-9]+)?)+)", text)
         if expr_match:
             expr = expr_match.group(1)
@@ -51,12 +52,13 @@ class DeterministicFakeProvider:
                         f"Confirm the final numeric result is {ans}.",
                     ],
                     ans,
+                    True,
                 )
             except Exception:
                 pass
 
         low = text.lower()
-        # Simple deterministic word problem / logic rules for the 20 benchmark items
+        # 2. Deterministic word problem / logic rules for the 20 benchmark items
         known_answers = {
             "train travels 60 km/h for 3.5 hours": ("Multiply speed (60) by time (3.5) to get 210 km.", "210"),
             "all bloops are razzies": ("Apply transitivity: bloops -> razzies -> lazzies.", "yes"),
@@ -81,14 +83,32 @@ class DeterministicFakeProvider:
         }
         for key, (step, ans) in known_answers.items():
             if key in low:
-                return ([f"Analyze the problem statement.", step, f"Conclude the answer is {ans}."], ans)
+                return ([f"Analyze the problem statement.", step, f"Conclude the answer is {ans}."], ans, True)
 
+        # 3. Informational / conceptual knowledge lookup (offline built-in knowledge base)
+        fact_key = match_fact_key(text)
+        if fact_key:
+            fact_text = FIXTURE_FACTS[fact_key]
+            topic_label = fact_key.replace("_", " ").title()
+            return (
+                [
+                    f"Identify the informational topic in the question: {topic_label}.",
+                    f"Retrieve verified offline summary for '{fact_key}' from the built-in knowledge table.",
+                    "Synthesize a clear, concise explanation directly answering the prompt.",
+                ],
+                fact_text[:295],
+                False,
+            )
+
+        # 4. Honest offline fallback (never return a misleading numeric '42')
         return (
             [
-                "Parse the input question and identify key constraints.",
-                "Apply deterministic reasoning to derive a concise conclusion.",
+                "Recognized an open-ended informational question that is not an arithmetic expression or built-in offline topic.",
+                "The backend is currently running with DeterministicFakeProvider (MODEL_PROVIDER=fake), which does not call a live LLM.",
+                "To answer arbitrary real-world questions, set OPENAI_API_KEY and switch Provider to OpenAI (MODEL_PROVIDER=openai).",
             ],
-            "42",
+            "Offline mode (DeterministicFakeProvider) has no live LLM for this topic. Configure OPENAI_API_KEY and switch Provider to OpenAI for open-ended answers.",
+            False,
         )
 
     def generate(self, messages: list[dict[str, str]], options: CallOptions) -> ProviderResponse:
@@ -119,7 +139,7 @@ class DeterministicFakeProvider:
         hint = options.task_hint
 
         if hint == "plain":
-            _, ans = self._solve_question_deterministically(user_content)
+            _, ans, _ = self._solve_question_deterministically(user_content)
             # Simulate plain mode being slightly less accurate on tricky items
             if "5 machines" in user_content.lower() or "clock shows 3:15" in user_content.lower():
                 ans = "100" if "5 machines" in user_content.lower() else "0"
@@ -127,7 +147,7 @@ class DeterministicFakeProvider:
             return ProviderResponse(content=content, model=options.model, prompt_tokens=35, completion_tokens=12, total_tokens=47)
 
         if hint == "structured":
-            steps, ans = self._solve_question_deterministically(user_content)
+            steps, ans, _ = self._solve_question_deterministically(user_content)
             # Simulate structured mode missing 1 tricky item for realistic benchmark contrast
             if "clock shows 3:15" in user_content.lower() and options.sample_index == 0 and options.temperature == 0.0:
                 ans = "0"
@@ -136,7 +156,7 @@ class DeterministicFakeProvider:
             return ProviderResponse(content=content, model=options.model, prompt_tokens=50, completion_tokens=45, total_tokens=95)
 
         if hint == "consistency":
-            steps, ans = self._solve_question_deterministically(user_content)
+            steps, ans, is_numeric_or_bench = self._solve_question_deterministically(user_content)
             idx = options.sample_index
             if self.force_tie:
                 # 2 votes for ans, 2 votes for alt, 1 vote for alt2 -> tie between ans and alt
@@ -144,8 +164,8 @@ class DeterministicFakeProvider:
                     ans = f"{ans}_alt"
                 elif idx == 4:
                     ans = f"{ans}_other"
-            else:
-                # Realistic 4-1 or 3-2 majority spread at temperature 0.8
+            elif is_numeric_or_bench:
+                # Realistic 4-1 majority spread at temperature 0.8 on benchmark/math items
                 if idx == 3:
                     ans = str(int(ans) + 1) if ans.isdigit() else f"{ans}_variant"
                     steps[-1] = f"Alternative sampled estimate gives {ans}."
@@ -164,33 +184,39 @@ class DeterministicFakeProvider:
             # Check if we already have an observation in the conversation
             has_obs = any("Observation:" in m.get("content", "") for m in messages)
             if not has_obs:
-                if "seconds" in user_content.lower() and "hour" in user_content.lower():
-                    payload = {
-                        "thought": "Let me look up how many seconds are in one hour first.",
-                        "action": "lookup_fact",
-                        "action_input": {"key": "seconds_per_hour"},
-                    }
-                else:
-                    expr_match = re.search(r"([0-9]+(?:\s*[+\-*/()]\s*[0-9]+)+)", user_content)
-                    expr = expr_match.group(1) if expr_match else "14 * 9"
+                expr_match = re.search(r"([0-9]+(?:\s*[+\-*/()]\s*[0-9]+)+)", user_content)
+                fact_key = match_fact_key(user_content)
+                if expr_match:
+                    expr = expr_match.group(1)
                     payload = {
                         "thought": f"I will use the allowlisted calculator to compute {expr}.",
                         "action": "calculator",
                         "action_input": {"expression": expr},
+                    }
+                elif fact_key:
+                    payload = {
+                        "thought": f"I will use lookup_fact to retrieve information for '{fact_key}'.",
+                        "action": "lookup_fact",
+                        "action_input": {"key": fact_key},
+                    }
+                else:
+                    payload = {
+                        "thought": "This looks like an informational query not matching an arithmetic expression; checking lookup_fact.",
+                        "action": "lookup_fact",
+                        "action_input": {"key": user_content.strip()[:60]},
                     }
                 return ProviderResponse(content=json.dumps(payload), model=options.model, prompt_tokens=65, completion_tokens=30, total_tokens=95)
             else:
                 last_obs = [m["content"] for m in messages if "Observation:" in m.get("content", "")][-1]
                 obs_val = last_obs.split("Observation:", 1)[1].strip()
                 payload = {
-                    "thought": f"The tool returned {obs_val}. I now have enough evidence to finish.",
+                    "thought": f"The tool returned evidence from the allowlisted source. I can now finish.",
                     "action": "finish",
                     "action_input": {"answer": obs_val},
                 }
                 return ProviderResponse(content=json.dumps(payload), model=options.model, prompt_tokens=80, completion_tokens=28, total_tokens=108)
 
         if hint == "verifier":
-            # Parse proposed steps & answer from prompt to verify support
             low = user_content.lower()
             if "unsupported" in low or "contradict" in low or "answer: 999999" in low:
                 payload = {
@@ -204,7 +230,7 @@ class DeterministicFakeProvider:
                 }
             return ProviderResponse(content=json.dumps(payload), model=options.model, prompt_tokens=70, completion_tokens=25, total_tokens=95)
 
-        steps, ans = self._solve_question_deterministically(user_content)
+        steps, ans, _ = self._solve_question_deterministically(user_content)
         return ProviderResponse(
             content=json.dumps({"reasoning_steps": steps, "answer": ans}),
             model=options.model,

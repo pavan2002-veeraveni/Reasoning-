@@ -314,16 +314,42 @@ export function App() {
                 )}
 
                 {taskType !== "benchmark" && (
-                  <label>
-                    Question
-                    <textarea
-                      rows={3}
-                      value={question}
-                      onChange={(e) => setQuestion(e.target.value)}
-                      placeholder="Enter an arithmetic or logic question..."
-                      required
-                    />
-                  </label>
+                  <>
+                    <label>
+                      Question
+                      <textarea
+                        rows={3}
+                        value={question}
+                        onChange={(e) => setQuestion(e.target.value)}
+                        placeholder="Ask an informational, conceptual, logic, or arithmetic question..."
+                        required
+                      />
+                    </label>
+                    <div className="prompt-chips">
+                      {[
+                        { label: "Explain ReAct", q: "Explain how the ReAct pattern works." },
+                        { label: "HTTP 401 vs 403", q: "What is the difference between HTTP 401 and 403?" },
+                        { label: "What is RBAC?", q: "Explain role-based access control (RBAC)." },
+                        { label: "Math: 17*23+9", q: "What is 17 * 23 + 9?" },
+                      ].map((ex) => (
+                        <button
+                          key={ex.label}
+                          type="button"
+                          className="chip-btn"
+                          onClick={() => setQuestion(ex.q)}
+                        >
+                          {ex.label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {config?.provider_name === "fake" && taskType !== "benchmark" && (
+                  <p className="muted small-note">
+                    Running offline deterministic mode (answers math, logic, and built-in AI/web/science topics).
+                    Set <code>OPENAI_API_KEY</code> and switch Provider to <strong>OpenAI</strong> for open-ended real-world answers.
+                  </p>
                 )}
 
                 <div className="form-row">

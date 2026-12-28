@@ -30,3 +30,18 @@ def test_structured_failure_invalid_schema_quarantined(make_client):
         e["event_type"] == "output_quarantined" and e["payload"]["reason"] == "schema_validation_failed"
         for e in tracer.events
     )
+
+
+def test_structured_informational_question(make_client):
+    client, _, _ = make_client()
+    result = run_structured(client, "Explain how the ReAct pattern works.")
+    assert "thought" in result["answer"].lower()
+    assert "tool" in result["answer"].lower()
+    assert result["answer"] != "42"
+
+
+def test_structured_unknown_open_ended_honest_offline_message(make_client):
+    client, _, _ = make_client()
+    result = run_structured(client, "Who won the obscure local chess club tournament in 1998?")
+    assert result["answer"] != "42"
+    assert "openai_api_key" in result["answer"].lower()
