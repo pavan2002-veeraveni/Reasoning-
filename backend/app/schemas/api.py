@@ -4,6 +4,88 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 TaskType = Literal["structured", "consistency", "react", "verifier", "benchmark"]
 RunStatus = Literal["queued", "running", "succeeded", "failed", "timed_out", "limit_reached"]
+RoleType = Literal["admin", "assessor", "viewer"]
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=1, max_length=200)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+class RegisterRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=5, max_length=255)
+    full_name: str = Field(min_length=2, max_length=120)
+    password: str = Field(min_length=8, max_length=200)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if "@" not in cleaned or "." not in cleaned.split("@")[-1]:
+            raise ValueError("Please enter a valid email address")
+        return cleaned
+
+    @field_validator("full_name")
+    @classmethod
+    def clean_name(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("full_name must be at least 2 characters")
+        return cleaned
+
+
+class UserResponse(BaseModel):
+    id: str
+    email: str
+    full_name: str
+    role: RoleType
+    is_active: bool
+    permissions: list[str]
+    allowed_tasks: list[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in_seconds: int
+    user: UserResponse
+
+
+class UserCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=5, max_length=255)
+    full_name: str = Field(min_length=2, max_length=120)
+    password: str = Field(min_length=8, max_length=200)
+    role: RoleType = "viewer"
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if "@" not in cleaned or "." not in cleaned.split("@")[-1]:
+            raise ValueError("Please enter a valid email address")
+        return cleaned
+
+
+class UserUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    full_name: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    role: Optional[RoleType] = None
+    is_active: Optional[bool] = None
+    password: Optional[str] = Field(default=None, min_length=8, max_length=200)
 
 
 class RunCreateRequest(BaseModel):
@@ -40,6 +122,7 @@ class RunResponse(BaseModel):
     id: str
     task_type: str
     status: str
+    created_by_user_id: Optional[str] = None
     input_metadata: dict[str, Any]
     settings: dict[str, Any]
     result_json: Optional[dict[str, Any]] = None

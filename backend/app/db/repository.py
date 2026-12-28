@@ -1,10 +1,10 @@
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from sqlalchemy import desc, select
+from sqlalchemy import desc, or_, select
 from sqlalchemy.orm import Session
 
-from app.db.models import ProviderConfig, Run, TraceEvent
+from app.db.models import ProviderConfig, Run, TraceEvent, User
 from app.tracing.tracer import redact_secrets
 
 
@@ -19,11 +19,13 @@ class RunRepository:
         task_type: str,
         input_metadata: dict[str, Any],
         settings: dict[str, Any],
+        created_by_user_id: Optional[str] = None,
     ) -> Run:
         run = Run(
             id=run_id,
             task_type=task_type,
             status="queued",
+            created_by_user_id=created_by_user_id,
             input_metadata=input_metadata,
             settings=settings,
         )
@@ -92,6 +94,7 @@ class RunRepository:
         *,
         task_type: Optional[str] = None,
         status: Optional[str] = None,
+        owner_user_id: Optional[str] = None,
         limit: int = 50,
     ) -> list[Run]:
         stmt = select(Run).order_by(desc(Run.created_at)).limit(min(limit, 100))
@@ -99,6 +102,8 @@ class RunRepository:
             stmt = stmt.where(Run.task_type == task_type)
         if status:
             stmt = stmt.where(Run.status == status)
+        if owner_user_id is not None:
+            stmt = stmt.where(or_(Run.created_by_user_id == owner_user_id, Run.created_by_user_id.is_(None)))
         return list(self.db.scalars(stmt).all())
 
     def get_traces(self, run_id: str) -> list[TraceEvent]:
@@ -150,3 +155,66 @@ class RunRepository:
         self.db.commit()
         self.db.refresh(cfg)
         return cfg
+
+
+class UserRepository:
+    def __init__(self, db: Session):
+        self.db = db
+
+    def get_by_id(self, user_id: str) -> Optional[User]:
+        return self.db.get(User, user_id)
+
+    def get_by_email(self, email: str) -> Optional[User]:
+        return self.db.scalar(select(User).where(User.email == email.strip().lower()))
+
+    def list_users(self) -> list[User]:
+        return list(self.db.scalars(select(User).order_by(User.created_at.asc())).all())
+
+    def create_user(
+        self,
+        *,
+        email: str,
+        full_name: str,
+        role: str,
+        password_hash: str,
+    ) -> User:
+        now = datetime.now(timezone.utc)
+        user = User(
+            email=email.strip().lower(),
+            full_name=full_name.strip(),
+            role=role,
+            password_hash=password_hash,
+            is_active=True,
+            created_at=now,
+            updated_at=now,
+        )
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    def update_user(
+        self,
+        user: User,
+        *,
+        full_name: Optional[str] = None,
+        role: Optional[str] = None,
+        is_active: Optional[bool] = None,
+        password_hash: Optional[str] = None,
+    ) -> User:
+        if full_name is not None:
+            user.full_name = full_name.strip()
+        if role is not None:
+            user.role = role
+        if is_active is not None:
+            user.is_active = is_active
+        if password_hash is not None:
+            user.password_hash = password_hash
+        user.updated_at = datetime.now(timezone.utc)
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    def delete_user(self, user: User) -> None:
+        self.db.delete(user)
+        self.db.commit()

@@ -1,12 +1,33 @@
+from contextlib import asynccontextmanager
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
+from app.auth.deps import seed_default_users
+from app.db.database import SessionLocal
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    db = SessionLocal()
+    try:
+        seed_default_users(db)
+    except Exception as exc:
+        logger.warning("Skipping demo user seeding during startup: %s", exc)
+    finally:
+        db.close()
+    yield
+
 
 app = FastAPI(
     title="Topic 3 — Reasoning in Code Assessment Console",
-    version="1.0.0",
-    description="Full-stack assessment console for Structured Reasoning, Self-Consistency, ReAct, Verifier, and 20-item Benchmark.",
+    version="1.1.0",
+    description="Full-stack RBAC assessment console for Structured Reasoning, Self-Consistency, ReAct, Verifier, and 20-item Benchmark.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

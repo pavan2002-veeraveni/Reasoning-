@@ -53,3 +53,15 @@ class ToolNotAllowedError(AssessmentError):
     error_code = "tool_not_allowed"
     run_status = "failed"
     http_status = 400
+
+
+class AuthenticationError(AssessmentError):
+    error_code = "unauthorized"
+    run_status = "failed"
+    http_status = 401
+
+
+class ForbiddenError(AssessmentError):
+    error_code = "forbidden"
+    run_status = "failed"
+    http_status = 403

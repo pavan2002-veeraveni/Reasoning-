@@ -1,5 +1,39 @@
 export type TaskType = "structured" | "consistency" | "react" | "verifier" | "benchmark";
 export type RunStatus = "queued" | "running" | "succeeded" | "failed" | "timed_out" | "limit_reached";
+export type UserRole = "admin" | "assessor" | "viewer";
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+  permissions: string[];
+  allowed_tasks: TaskType[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  expires_in_seconds: number;
+  user: UserProfile;
+}
+
+export interface UserCreatePayload {
+  email: string;
+  full_name: string;
+  password: string;
+  role: UserRole;
+}
+
+export interface UserUpdatePayload {
+  full_name?: string;
+  role?: UserRole;
+  is_active?: boolean;
+  password?: string;
+}
 
 export interface RunCreateRequest {
   task_type: TaskType;
@@ -20,6 +54,7 @@ export interface RunRecord {
   id: string;
   task_type: TaskType;
   status: RunStatus;
+  created_by_user_id: string | null;
   input_metadata: Record<string, unknown>;
   settings: Record<string, unknown>;
   result_json: Record<string, any> | null;

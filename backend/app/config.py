@@ -1,5 +1,9 @@
 import os
+import secrets
 from dataclasses import dataclass
+
+# Ephemeral fallback when AUTH_SECRET_KEY is not set in local dev/tests.
+_EPHEMERAL_DEV_SECRET = secrets.token_urlsafe(32)
 
 
 @dataclass(frozen=True)
@@ -8,6 +12,11 @@ class Settings:
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./reasoning_assessment.db")
     model_provider: str = os.getenv("MODEL_PROVIDER", "fake")
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+
+    # Authentication & RBAC
+    auth_secret_key: str = os.getenv("AUTH_SECRET_KEY", _EPHEMERAL_DEV_SECRET)
+    auth_token_ttl_minutes: int = int(os.getenv("AUTH_TOKEN_TTL_MINUTES", "480"))
+    seed_demo_users: bool = os.getenv("SEED_DEMO_USERS", "true").lower() in ("1", "true", "yes")
 
     # Hard Guardrail Caps
     max_input_chars: int = int(os.getenv("MAX_INPUT_CHARS", "2000"))

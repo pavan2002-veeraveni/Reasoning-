@@ -180,6 +180,7 @@ def submit_run(
     session_factory: Callable[[], Session] = SessionLocal,
     settings: Optional[Settings] = None,
     provider_override: Optional[ModelProvider] = None,
+    created_by_user_id: Optional[str] = None,
 ):
     cfg = settings or get_settings()
     validate_request_caps(req, cfg)
@@ -207,6 +208,7 @@ def submit_run(
         task_type=req.task_type,
         input_metadata=in_meta,
         settings=run_settings,
+        created_by_user_id=created_by_user_id,
     )
 
     if req.run_sync:
